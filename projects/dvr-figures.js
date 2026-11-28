@@ -154,8 +154,8 @@
         var vy = c.view[0], vx = c.view[1], vs = c.view[2];
         var zoomBox = [c.zoom[0] - vy, c.zoom[1] - vx, c.zoom[2]];
         var cols = [
-            { head: "Plain ReSTIR", sub: "DLSS RR · relMSE " + fmt(c.m0), view: c.plain_view, zoom: c.plain_zoom },
-            { head: "+ 5 mutations", sub: "DLSS RR · relMSE " + fmt(c.m5) + ' <span class="st-change">(' + pct(c.change) + ")</span>", view: c.mut_view, zoom: c.mut_zoom },
+            { head: "Plain ReSTIR", sub: "DLSS RR · M cap 200 · relMSE " + fmt(c.m0), view: c.plain_view, zoom: c.plain_zoom },
+            { head: "+ 5 mutations", sub: "DLSS RR · M cap 200 · relMSE " + fmt(c.m5) + ' <span class="st-change">(' + pct(c.change) + ")</span>", view: c.mut_view, zoom: c.mut_zoom },
             { head: "Reference", sub: "path traced", view: c.ref_view, zoom: c.ref_zoom }
         ];
         var grid = el("div", "cover-grid");

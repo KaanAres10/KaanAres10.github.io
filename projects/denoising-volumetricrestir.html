@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
 
-    <link rel="stylesheet" href="dvr-figures.css">
+    <link rel="stylesheet" href="dvr-figures.css?v=2">
 
     <style>
         body {
@@ -429,12 +429,15 @@
                 <noscript><img src="../images/denoising-volumetricrestir/cover.jpg" class="teaser-image" width="2100"
                         height="1532" alt="Plain ReSTIR, five mutations and the reference through DLSS Ray Reconstruction."></noscript>
                 <h2 class="subtitle has-text-centered">
-                    A cloud lit by 192 coloured lights, after NVIDIA's DLSS Ray Reconstruction denoiser. Plain
+                    A cloud lit by 192 coloured lights, rendered with a long history (M cap 200) and denoised by
+                    NVIDIA's DLSS Ray Reconstruction. Plain
                     Volumetric ReSTIR leaves coloured streaks and blotches that the denoiser keeps; with five
                     mutations per pixel most of them are gone.
                 </h2>
                 <p class="caption">
-                    Whole cloud on top, the boxed region enlarged below. The numbers are the error against a
+                    Whole cloud on top, the boxed region enlarged below. With M cap 200, a pixel's history from earlier
+                    frames counts as up to 200 samples, so samples stay shared for longer and the shared errors build up
+                    most. The numbers are the error against a
                     path-traced reference (lower is better). Ray Reconstruction renders this frame about a fifth darker
                     than the reference with or without mutations, which accounts for part of the error.
                 </p>
@@ -1269,7 +1272,7 @@
         })();
     </script>
 
-    <script src="dvr-figures.js" defer></script>
+    <script src="dvr-figures.js?v=2" defer></script>
 </body>
 
 </html>
