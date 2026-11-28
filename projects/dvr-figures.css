@@ -361,6 +361,8 @@
 .moves-fig .mv-red { fill: #b3261e; }
 .moves-fig .mv-orange { fill: #9a5b00; }
 .moves-fig .mv-it { font-style: italic; }
+.moves-fig .mv-small { font-size: 19px; }
+.moves-fig .mv-note { fill: #555; font-size: 15px; font-style: italic; }
 
 @media (max-width: 700px) {
     .chart-pair {
