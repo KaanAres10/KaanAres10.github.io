@@ -28,6 +28,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
 
+    <link rel="stylesheet" href="dvr-figures.css">
+
     <style>
         body {
             font-family: 'Noto Sans', sans-serif;
@@ -423,13 +425,9 @@
     <section class="hero teaser">
         <div class="container is-max-desktop">
             <div class="hero-body">
-                <picture>
-                    <source media="(max-width: 600px)"
-                        srcset="../images/denoising-volumetricrestir/cover_phone.jpg" width="1020" height="1200">
-                    <img src="../images/denoising-volumetricrestir/cover.jpg" class="teaser-image" width="2100"
-                        height="1532"
-                        alt="Three columns through DLSS Ray Reconstruction, plain Volumetric ReSTIR, five Metropolis–Hastings mutations and the path-traced reference: the whole cloud lit by 192 coloured lights on top with a box, the box enlarged below. Plain ReSTIR's cloud is crossed by coloured streaks that the mutated one and the reference lack.">
-                </picture>
+                <div class="fig-card cover-card" id="cover-fig"></div>
+                <noscript><img src="../images/denoising-volumetricrestir/cover.jpg" class="teaser-image" width="2100"
+                        height="1532" alt="Plain ReSTIR, five mutations and the reference through DLSS Ray Reconstruction."></noscript>
                 <h2 class="subtitle has-text-centered">
                     A cloud lit by 192 coloured lights, after NVIDIA's DLSS Ray Reconstruction denoiser. Plain
                     Volumetric ReSTIR leaves coloured streaks and blotches that the denoiser keeps; with five
@@ -555,9 +553,58 @@
                             next frame inherits. A statistical test on ten scenes found no bias.
                         </p>
                     </div>
-                    <img src="../images/denoising-volumetricrestir/moves.png" class="figure-image is-narrow"
-                        loading="lazy"
-                        alt="A camera ray enters a medium to the scatter point x1, with a bounce to x2 and dashed connections to a light, each labelled with the moves that change it.">
+                    <figure class="moves-fig">
+                        <svg viewBox="0 0 800 330" role="img"
+                            aria-label="A camera ray enters a medium and scatters at x1; at two bounces a second segment goes to x2; dashed lines connect x1 and x2 to a light. Labels name the moves: depth and free flight along the camera ray, light steps and re-selection on the light connection, and direction, distance and rebounce on the bounce.">
+                            <defs>
+                                <marker id="mv-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                                    orient="auto-start-reverse">
+                                    <path d="M0,0 L10,5 L0,10 z" fill="#222" />
+                                </marker>
+                                <marker id="mv-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                                    orient="auto-start-reverse">
+                                    <path d="M0,0 L10,5 L0,10 z" fill="#1f4fbf" />
+                                </marker>
+                                <marker id="mv-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                                    orient="auto-start-reverse">
+                                    <path d="M0,0 L10,5 L0,10 z" fill="#b3261e" />
+                                </marker>
+                            </defs>
+                            <ellipse cx="330" cy="168" rx="252" ry="140" fill="#ececea" />
+                            <text x="160" y="98" class="mv-muted">medium</text>
+                            <!-- camera -->
+                            <polygon points="44,220 90,192 90,248" fill="none" stroke="#222" stroke-width="3"
+                                stroke-linejoin="round" />
+                            <text x="28" y="280" class="mv-ink">camera</text>
+                            <!-- camera ray -->
+                            <line x1="90" y1="220" x2="252" y2="204" stroke="#222" stroke-width="1.8"
+                                marker-end="url(#mv-k)" />
+                            <circle cx="258" cy="204" r="5.5" fill="#111" />
+                            <text x="248" y="240" class="mv-ink mv-it">x<tspan dy="6" font-size="14">1</tspan></text>
+                            <!-- depth / free flight -->
+                            <line x1="170" y1="186" x2="262" y2="176" stroke="#1f4fbf" stroke-width="3"
+                                marker-start="url(#mv-b)" marker-end="url(#mv-b)" />
+                            <text x="62" y="154" class="mv-blue">depth, free flight</text>
+                            <!-- bounce -->
+                            <line x1="258" y1="204" x2="366" y2="78" stroke="#b3261e" stroke-width="2.6"
+                                marker-end="url(#mv-r)" />
+                            <circle cx="371" cy="72" r="5.5" fill="#111" />
+                            <text x="360" y="52" class="mv-ink mv-it">x<tspan dy="6" font-size="14">2</tspan></text>
+                            <text x="330" y="144" class="mv-red mv-it">ω, d</text>
+                            <!-- light connections -->
+                            <line x1="371" y1="72" x2="652" y2="42" stroke="#222" stroke-width="1.6"
+                                stroke-dasharray="7 6" />
+                            <line x1="258" y1="204" x2="652" y2="44" stroke="#222" stroke-width="1.6"
+                                stroke-dasharray="7 6" />
+                            <polygon points="664,24 669,36 682,37 672,45 675,58 664,51 653,58 656,45 646,37 659,36"
+                                fill="#f4a259" stroke="#222" stroke-width="1.5" stroke-linejoin="round" />
+                            <text x="690" y="46" class="mv-ink">light</text>
+                            <text x="546" y="166" class="mv-orange">light: <tspan class="mv-it">u</tspan> step, rotation,</text>
+                            <text x="546" y="194" class="mv-orange">re-selection</text>
+                            <text x="306" y="276" class="mv-red">direction, distance, rebounce</text>
+                            <text x="306" y="304" class="mv-red">(two bounces; an emitting <tspan class="mv-it">x</tspan><tspan dy="6" font-size="14">2</tspan><tspan dy="-6">: a small step)</tspan></text>
+                        </svg>
+                    </figure>
                     <p class="caption">
                         What each move changes. One bounce: the scatter depth of <i>x</i>₁ along the camera ray and the
                         light sample (dashed from <i>x</i>₁). Two bounces: also the bounce (<i>ω</i>, <i>d</i>) to
@@ -630,118 +677,6 @@
                             </p>
                         </div>
                     </details>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="section">
-        <div class="container is-max-desktop">
-            <div class="columns is-centered">
-                <div class="column is-full-width">
-                    <h2 class="title is-3">Results Through Five Denoisers</h2>
-                    <div class="content has-text-justified">
-                        <p>
-                            A sampler can look better through one denoiser and no better through another, so every
-                            result here went through five: NVIDIA OptiX, Intel OIDN, NVIDIA NRD's RELAX and REBLUR,
-                            and DLSS Ray Reconstruction. The 19 scenes cover smoke, clouds, explosions, a foggy night
-                            street and swarms of many lights, at one and two bounces. Each was rendered with and
-                            without five mutations, with the default history (M cap 4) and a long one (M cap 200).
-                        </p>
-                        <p>
-                            <strong>Reading the error maps.</strong> Most figures below show the difference between a
-                            render and the reference. Red means too bright, blue too dark, white is right, and grey is
-                            outside the medium. Large red and blue patches are the shared errors this project is about;
-                            fine speckle is ordinary noise.
-                        </p>
-                    </div>
-
-                    <h3 class="title is-4">One scene up close</h3>
-                    <img src="../images/denoising-volumetricrestir/teaser.png" class="figure-image" loading="lazy"
-                        alt="Light through slats: the reference frame with a box, and for OptiX, OIDN, NRD RELAX, NRD REBLUR and DLSS Ray Reconstruction the error in that box, with strong red and blue patches without mutations and pale maps with five mutations.">
-                    <p class="caption">
-                        Light through slats, 200-frame history. Top: the reference and the region
-                        where plain ReSTIR through OptiX is worst. Below: each denoiser's error map in that region,
-                        without mutations (upper row) and with five (lower row); the numbers are relative MSE over the
-                        whole medium.
-                    </p>
-                    <div class="content has-text-justified">
-                        <p>
-                            Without mutations, all five denoisers leave the same kind of picture: broad red and blue
-                            patches, the shared errors they could not average away. With five mutations the maps turn
-                            pale, and the error falls by 70% through REBLUR and by 82–86% through the other four.
-                        </p>
-                    </div>
-
-                    <h3 class="title is-4">Across all 19 scenes</h3>
-                    <img src="../images/denoising-volumetricrestir/history.png" class="figure-image" loading="lazy"
-                        alt="Dot plots per denoiser of each setup's relative MSE with five mutations over without, at the shipped cap and at M cap 200, and of M cap 200 with mutations over plain ReSTIR at the shipped cap.">
-                    <p class="caption">
-                        Every scene is a dot. Left: error with five mutations divided by error without, for the
-                        default history (blue) and the long one (orange); bars are medians, and below 1 means mutations
-                        help. Right: the long history with mutations divided by plain ReSTIR with the default history;
-                        below 1 the long history with mutations is better.
-                    </p>
-                    <div class="content has-text-justified">
-                        <ul>
-                            <li>
-                                <strong>Mutations pay off most with a long history.</strong> At M cap 200 they cut the
-                                median error by 76% through OptiX, 79% through OIDN, 77% through RELAX, 59% through
-                                REBLUR and 76% through Ray Reconstruction. Before denoising, the same frames improve by
-                                only 25%: what mutations remove is mostly the structure a denoiser would have kept.
-                            </li>
-                            <li>
-                                <strong>With the default history the gain is small.</strong> At M cap 4 the median cut
-                                is 15% through OptiX and OIDN, 17% through Ray Reconstruction, and under 4% through
-                                RELAX and REBLUR. A four-frame history shares little, so there is little to undo.
-                            </li>
-                            <li>
-                                <strong>A long history is not always the better choice.</strong> On most scenes, plain
-                                ReSTIR with the default history is as good as or better than the long history with
-                                mutations. The long history with mutations wins on 5–7 of the 19, mostly scenes lit by
-                                many lights, where sharing samples over time helps the most.
-                            </li>
-                            <li>
-                                <strong>Mutations beat spending the time elsewhere.</strong> Through OptiX at M cap 200,
-                                five mutations cut the error by 50–82%; spending the same time on more initial samples
-                                cuts it by at most 21%.
-                            </li>
-                            <li>
-                                <strong>The cost is moderate.</strong> Two optimisations made the mutation pass 2.5–4.1×
-                                faster; after them, five mutations add 10–52% to the frame time, and three mutations
-                                come within 2–12% of five's error.
-                            </li>
-                        </ul>
-                    </div>
-
-                    <h3 class="title is-4">The same scene through every denoiser</h3>
-                    <img src="../images/denoising-volumetricrestir/cathedral.png" class="figure-image is-narrow"
-                        loading="lazy"
-                        alt="Cathedral god rays: the reference frame with a box; for OptiX, OIDN, RELAX, REBLUR and DLSS RR the box without and with five mutations beside the reference, and their error maps, which lose most of their red and blue patches with mutations except through REBLUR.">
-                    <p class="caption">
-                        God rays in a cathedral at M cap 200. Per denoiser: the region without and with five mutations
-                        next to the reference (relative MSE in the medium above each), then the error maps. Through
-                        four of the denoisers most of the red and blue patches disappear; through REBLUR more of them
-                        stay.
-                    </p>
-
-                    <h3 class="title is-4">How many mutations are enough</h3>
-                    <div class="content has-text-justified">
-                        <p>
-                            More mutations help most where a single step rarely changes what a pixel shows. On five
-                            scenes built for that, one mutation leaves 28–82% more error than ten after OptiX at M cap
-                            200. On the swarm of 192 lights below, OptiX's error falls with every extra mutation, most
-                            of the way by three and little after ten.
-                        </p>
-                    </div>
-                    <img src="../images/denoising-volumetricrestir/swarm_counts.png" class="figure-image"
-                        loading="lazy"
-                        alt="The 192-light swarm with 0, 1, 3, 10, 20 and 64 mutations through OptiX and DLSS Ray Reconstruction, with error maps whose blotches fade as the count grows.">
-                    <p class="caption">
-                        The 192-light swarm at M cap 200 with 0 to 64 mutations, through OptiX (first row) and DLSS Ray
-                        Reconstruction (third row), each with its error map. The blotches fade as the count grows. Ray
-                        Reconstruction's overall brightness swings from frame to frame; the last row divides it out.
-                    </p>
                 </div>
             </div>
         </div>
@@ -924,42 +859,149 @@
         </div>
     </section>
 
+
+
+    <section class="section">
+        <div class="container is-max-desktop">
+            <div class="columns is-centered">
+                <div class="column is-full-width">
+                    <h2 class="title is-3">Results Through Five Denoisers</h2>
+                    <div class="content has-text-justified">
+                        <p>
+                            A sampler can look better through one denoiser and no better through another, so every
+                            result here went through five: NVIDIA OptiX, Intel OIDN, NVIDIA NRD's RELAX and REBLUR,
+                            and DLSS Ray Reconstruction. The 19 scenes cover smoke, clouds, explosions, a foggy night
+                            street and swarms of many lights, at one and two bounces. Each was rendered with and
+                            without five mutations, with the default history (M cap 4) and a long one (M cap 200).
+                        </p>
+                        <p>
+                            <strong>Reading the error maps.</strong> The error maps show the difference between a render
+                            and the reference. Red means too bright, blue too dark, white is right, and grey is outside
+                            the medium. Large red and blue patches are the shared errors this project is about; fine
+                            speckle is ordinary noise.
+                        </p>
+                    </div>
+
+                    <h3 class="title is-4">One scene up close</h3>
+                    <div class="content has-text-justified">
+                        <p>
+                            Light through slats, with the long history. Pick a denoiser; the percentage on
+                            each button is how much five mutations cut its error.
+                        </p>
+                    </div>
+                    <div class="fig-card setup-fig" data-setup="slats"></div>
+                    <noscript><img src="../images/denoising-volumetricrestir/teaser.png" class="figure-image"
+                            alt="Light through slats: error maps per denoiser without and with five mutations."></noscript>
+                    <div class="content has-text-justified">
+                        <p>
+                            Without mutations, all five denoisers leave the same kind of picture: broad red and blue
+                            patches, the shared errors they could not average away. With five mutations the maps turn
+                            pale, and the error falls by 70% through REBLUR and by 82–86% through the other four.
+                        </p>
+                    </div>
+
+                    <h3 class="title is-4">Across all 19 scenes</h3>
+                    <div class="content has-text-justified">
+                        <p>
+                            Each dot is one scene. Hover over (or tap) a dot to see which one.
+                        </p>
+                    </div>
+                    <div class="fig-card" id="history-fig"></div>
+                    <noscript><img src="../images/denoising-volumetricrestir/history.png" class="figure-image"
+                            alt="Dot plots per denoiser of each scene's error with five mutations over without."></noscript>
+                    <div class="content has-text-justified">
+                        <ul>
+                            <li>
+                                <strong>Mutations pay off most with a long history.</strong> At M cap 200 they cut the
+                                median error by 76% through OptiX, 79% through OIDN, 77% through RELAX, 59% through
+                                REBLUR and 76% through Ray Reconstruction (the orange dots on the left). Before
+                                denoising, the same frames improve by only 25%: what mutations remove is mostly the
+                                structure a denoiser would have kept.
+                            </li>
+                            <li>
+                                <strong>With the default history the gain is small.</strong> At M cap 4 the median cut
+                                is 15% through OptiX and OIDN, 17% through Ray Reconstruction, and under 4% through
+                                RELAX and REBLUR (the blue dots, close to 1×). A four-frame history shares little, so
+                                there is little to undo.
+                            </li>
+                            <li>
+                                <strong>A long history is not always the better choice.</strong> The right panel puts
+                                the long history with mutations against plain ReSTIR with the default history. On most
+                                scenes the default history is as good or better; the long history with mutations wins
+                                on 5–7 of the 19, mostly scenes lit by many lights.
+                            </li>
+                            <li>
+                                <strong>Mutations beat spending the time elsewhere.</strong> Through OptiX at M cap 200,
+                                five mutations cut the error by 50–82%; spending the same time on more initial samples
+                                cuts it by at most 21%.
+                            </li>
+                            <li>
+                                <strong>The cost is moderate.</strong> Two optimisations made the mutation pass 2.5–4.1×
+                                faster; after them, five mutations add 10–52% to the frame time, and three mutations
+                                come within 2–12% of five's error.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <h3 class="title is-4">The same scene through every denoiser</h3>
+                    <div class="content has-text-justified">
+                        <p>
+                            God rays in a cathedral, with the long history. Through four of the denoisers most of the
+                            red and blue patches disappear (−80% to −90%); through REBLUR more of them stay (−54%).
+                        </p>
+                    </div>
+                    <div class="fig-card setup-fig" data-setup="cathedral"></div>
+                    <noscript><img src="../images/denoising-volumetricrestir/cathedral.png" class="figure-image is-narrow"
+                            alt="Cathedral god rays through five denoisers, without and with five mutations."></noscript>
+
+                    <h3 class="title is-4">How many mutations are enough</h3>
+                    <div class="content has-text-justified">
+                        <p>
+                            More mutations help most where a single step rarely changes what a pixel shows. On five
+                            scenes built for that, one mutation leaves 28–82% more error than ten after OptiX at M cap
+                            200. Drag the slider to add mutations on the swarm of 192 coloured lights: OptiX's error
+                            falls with every step, most of the way by three and little after ten. Ray Reconstruction's
+                            overall brightness swings from count to count (the second number), which the checkbox divides
+                            out of its error map.
+                        </p>
+                    </div>
+                    <div class="fig-card" id="counts-fig"></div>
+                    <noscript><img src="../images/denoising-volumetricrestir/swarm_counts.png" class="figure-image"
+                            alt="The 192-light swarm with 0 to 64 mutations through OptiX and DLSS Ray Reconstruction."></noscript>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <section class="section">
         <div class="container is-max-desktop">
             <div class="columns is-centered">
                 <div class="column is-full-width">
                     <h2 class="title is-3">Two More Scenes</h2>
+
+                    <h3 class="title is-4">48 coloured lanterns inside a cloud</h3>
                     <div class="content has-text-justified">
                         <p>
-                            Two of the nineteen scenes, laid out like the cathedral figure: the reference with the box
-                            where plain ReSTIR through OptiX is worst; per denoiser, the box without and with five
-                            mutations next to the reference, with the relative MSE in the medium above each (mean of two
-                            runs); then each one's error (red too bright, blue too dark, grey outside the medium). Click
-                            a figure to open it at full size.
+                            Each pixel takes the colour of the one lantern its sample picked, so sharing clumps colour
+                            as well as brightness. Five mutations cut the error by 79–81% through OptiX, OIDN, RELAX and
+                            Ray Reconstruction, and by 62% through REBLUR.
                         </p>
                     </div>
+                    <div class="fig-card setup-fig" data-setup="lanterns"></div>
+                    <noscript><img src="../images/denoising-volumetricrestir/lanterns.png" class="figure-image is-narrow"
+                            alt="48 coloured lanterns inside a cloud through five denoisers."></noscript>
 
-                    <h3 class="title is-4 has-text-centered">48 coloured lanterns inside a cloud</h3>
-                    <a href="../images/denoising-volumetricrestir/lanterns.png" target="_blank" rel="noopener"><img
-                            src="../images/denoising-volumetricrestir/lanterns.png" class="figure-image is-narrow"
-                            loading="lazy" width="1400" height="1619"
-                            alt="48 coloured lanterns inside a cloud: the reference frame with a box, and for OptiX, OIDN, RELAX, REBLUR and DLSS RR the box without and with five mutations beside the reference, and their error maps, whose red and blue patches mostly vanish with mutations."></a>
-                    <p class="caption">
-                        Each pixel takes the colour of the one lantern its sample picked, so sharing clumps colour as
-                        well as brightness. Five mutations cut the error by 79–81% through OptiX, OIDN, RELAX and Ray
-                        Reconstruction, and by 62% through REBLUR.
-                    </p>
-
-                    <h3 class="title is-4 has-text-centered">Cloud at sunset, backlit</h3>
-                    <a href="../images/denoising-volumetricrestir/sunset.png" target="_blank" rel="noopener"><img
-                            src="../images/denoising-volumetricrestir/sunset.png" class="figure-image is-narrow"
-                            loading="lazy" width="1400" height="1619"
-                            alt="A backlit cloud at sunset: the reference frame with a box at the cloud's lit edge, and for OptiX, OIDN, RELAX, REBLUR and DLSS RR the box without and with five mutations beside the reference, and their error maps."></a>
-                    <p class="caption">
-                        Five mutations cut the error by about half through OptiX, OIDN and Ray Reconstruction (49–52%)
-                        and by 41% through RELAX. Through REBLUR the cut is 11%: its dark speckles at the cloud's edges
-                        are there with and without mutations.
-                    </p>
+                    <h3 class="title is-4">Cloud at sunset, backlit</h3>
+                    <div class="content has-text-justified">
+                        <p>
+                            Five mutations cut the error by about half through OptiX, OIDN and Ray Reconstruction
+                            (49–52%) and by 41% through RELAX. Through REBLUR the cut is 11%: its dark speckles at the
+                            cloud's edges are there with and without mutations (pick REBLUR to see them).
+                        </p>
+                    </div>
+                    <div class="fig-card setup-fig" data-setup="sunset"></div>
+                    <noscript><img src="../images/denoising-volumetricrestir/sunset.png" class="figure-image is-narrow"
+                            alt="A backlit cloud at sunset through five denoisers."></noscript>
                 </div>
             </div>
         </div>
@@ -981,9 +1023,9 @@
                             mutations can.
                         </p>
                     </div>
-                    <img src="../images/denoising-volumetricrestir/chat.png" class="figure-image is-narrow"
-                        loading="lazy"
-                        alt="The swarm: raw frames for plain ReSTIR, ten mutations and a decoupled history, their brightness errors, and the part of each error in the normalization; the blotches match row for row.">
+                    <div class="fig-card" id="chat-fig"></div>
+                    <noscript><img src="../images/denoising-volumetricrestir/chat.png" class="figure-image is-narrow"
+                            alt="The swarm: raw frames, brightness errors and the part in the normalization."></noscript>
                     <p class="caption">
                         The swarm at M cap 200: the raw frame (top), its brightness error against the reference
                         (middle), and the part of that error in the reservoir's normalization <i>ĉ</i> (bottom). The
@@ -1210,6 +1252,7 @@
         })();
     </script>
 
+    <script src="dvr-figures.js" defer></script>
 </body>
 
 </html>
