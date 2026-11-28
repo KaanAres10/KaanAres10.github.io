@@ -400,8 +400,8 @@
                             </span>
                         </div>
                         <p class="affiliation">
-                            Research project, started at the Chair of Visualization, KTH Royal Institute of Technology
-                            (advisor: Prof. Tino Weinkauf), and continued after the exchange
+                            Research project at the Chair of Visualization, KTH Royal Institute of Technology
+                            (advisor: Prof. Tino Weinkauf)
                         </p>
                         <div class="column has-text-centered">
                             <div class="publication-links">
@@ -449,10 +449,11 @@
                     <h2 class="title is-3">Overview</h2>
                     <div class="content has-text-justified">
                         <p>
-                            Smoke, clouds and fog are among the hardest things to render in real time.
-                                Volumetric ReSTIR [Lin 2021] makes them affordable by reusing samples: a pixel
-                                can take over a good sample from a neighbouring pixel or from the previous
-                                frame. The price is that nearby pixels end up holding the same sample, and with
+                            Rendering smoke, clouds and fog in a physically accurate way is hard to do in
+                                real time: light scatters inside the medium, and a frame can afford only about one
+                                sample per pixel. Volumetric ReSTIR [Lin 2021] makes this workable by reusing
+                                samples: a pixel can take over a good sample from a neighbouring pixel or from the
+                                previous frame. The price is that nearby pixels end up holding the same sample, and with
                                 it the same mistake. Instead of fine, independent grain, the noise clumps into
                                 blotches and streaks, like those in the cloud above, and a denoiser smooths them
                                 into the picture instead of removing them.
@@ -613,67 +614,81 @@
                     </p>
 
                     <details class="more">
-                        <summary>Technical details: the moves, the acceptance rule and the bias test</summary>
+                        <summary>More detail: the moves, and why the image stays unbiased</summary>
                         <div class="content has-text-justified">
                             <p>
-                                A step proposes a nearby sample <i>z</i> and accepts it with probability min(1,
-                                <i>p̂</i>(<i>z</i>) / <i>p̂</i>(<i>x</i>)), where <i>p̂</i> is the pixel's target
-                                function. The sample's weight moves with it by Eq. 16 of Sawhney et al., which keeps the
-                                estimate unbiased:
+                                Each mutation follows the usual Metropolis–Hastings recipe. The pixel holds a sample
+                                <i>x</i>, and a move suggests a new one, <i>z</i>. If <i>z</i> would contribute more to
+                                the pixel than <i>x</i> (judged by the pixel's target function <i>p̂</i>), it is always
+                                kept. If it would contribute less, it is kept only some of the time, with probability
+                                <i>p̂</i>(<i>z</i>) / <i>p̂</i>(<i>x</i>).
+                            </p>
+                            <p>
+                                Swapping the sample is not quite enough on its own. The reservoir also stores a weight
+                                that says how much to trust its sample, and that weight has to follow the sample. Sawhney
+                                et al. give the update (their Eq. 16), and it is what keeps the result unbiased:
                             </p>
                             <p class="equation">W(z) = p̂(x₀) / p̂(z) · W(x₀)</p>
                             <p>
-                                In the reservoir this is <code>runningSum ← runningSum · p̂(x₀) / p_y</code> and
-                                <code>p_y ← p̂(z)</code>, with the candidate count <code>M</code> unchanged.
+                                In the code, the reservoir's <code>runningSum</code> is scaled by <i>p̂</i>(<i>x</i>₀) /
+                                <code>p_y</code>, the stored target <code>p_y</code> becomes <i>p̂</i>(<i>z</i>), and
+                                the candidate count <code>M</code> stays as it was.
+                            </p>
+                            <p>
+                                I use five kinds of moves. Some take a small step away from the current sample. Others
+                                throw the current value away and draw a new one with one of the renderer's own samplers,
+                                which lets a chain jump across gaps that small steps would never cross.
                             </p>
                             <div class="table-container">
                                 <table class="table is-fullwidth moves">
                                     <thead>
                                         <tr>
                                             <th>Move</th>
-                                            <th>Kind</th>
-                                            <th>What it changes</th>
+                                            <th>Type</th>
+                                            <th>What it does</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
                                             <td>Depth</td>
-                                            <td>local step</td>
-                                            <td>Pauly et al.'s propagation perturbation of the scatter distance along
-                                                the camera ray [Pauly 2000]</td>
+                                            <td>small step</td>
+                                            <td>slides the scatter point along the camera ray, using the propagation
+                                                perturbation of Pauly et al. [Pauly 2000]</td>
                                         </tr>
                                         <tr>
                                             <td>Free flight</td>
-                                            <td>independence</td>
-                                            <td>a new distance from the renderer's free-flight sampler; it crosses empty
-                                                gaps that a small step cannot</td>
+                                            <td>new draw</td>
+                                            <td>picks a new scatter distance with the renderer's free-flight sampler, so
+                                                the chain can cross empty space</td>
                                         </tr>
                                         <tr>
                                             <td>Light</td>
-                                            <td>local step</td>
-                                            <td>a step of the point on an emissive triangle, or a rotation of an
-                                                environment direction by 0.1–5°</td>
+                                            <td>small step</td>
+                                            <td>nudges the point on an emitting triangle, or turns the direction to an
+                                                environment light by 0.1–5°</td>
                                         </tr>
                                         <tr>
                                             <td>Re-selection</td>
-                                            <td>independence</td>
-                                            <td>a fresh light sample from the renderer's own light samplers</td>
+                                            <td>new draw</td>
+                                            <td>picks a fresh light sample with the renderer's own light samplers</td>
                                         </tr>
                                         <tr>
                                             <td>Direction, distance, rebounce</td>
-                                            <td>local / independence</td>
-                                            <td>at two bounces, the bounce to the second vertex: turned, stretched, or
-                                                redrawn from the phase function and free flight</td>
+                                            <td>both</td>
+                                            <td>with two bounces only: turns, stretches or redraws the bounce to the
+                                                second point, using the phase function and free flight</td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
                             <p>
-                                Local steps accept with the ratio above. Independence moves draw from a sampler with
-                                density <i>q</i> and correct for it, accepting with min(1, <i>p̂</i>(<i>z</i>)
-                                <i>q</i>(<i>x</i>) / (<i>p̂</i>(<i>x</i>) <i>q</i>(<i>z</i>))). The bias test ran 64
-                                seed-paired chains on each of ten scenes and detected no bias (χ² = 8.77 on 10 degrees
-                                of freedom, <i>p</i> = 0.55).
+                                A new draw comes from a sampler with its own density <i>q</i>, so its acceptance also
+                                accounts for how likely that sampler was to suggest each value: min(1,
+                                <i>p̂</i>(<i>z</i>) <i>q</i>(<i>x</i>) / (<i>p̂</i>(<i>x</i>) <i>q</i>(<i>z</i>))).
+                            </p>
+                            <p>
+                                To make sure this also holds in practice, I ran 64 seed-paired chains on each of ten
+                                scenes. The test found no bias (χ² = 8.77 with 10 degrees of freedom, <i>p</i> = 0.55).
                             </p>
                         </div>
                     </details>
@@ -1032,14 +1047,16 @@
                         blotches that ten mutations leave sit where <i>ĉ</i>'s are; a decoupled history removes them.
                     </p>
                     <details class="more">
-                        <summary>Technical details: why the brightness stays</summary>
+                        <summary>More detail: why mutations cannot fix the brightness</summary>
                         <div class="content has-text-justified">
                             <p>
-                                A pixel's estimate is (<i>f</i> / <i>p̂</i>)(<i>z</i>) · <i>ĉ</i> with <i>ĉ</i> =
-                                runningSum / <i>M</i>. Because <i>p̂</i> is close to the brightness of <i>f</i>, most of
-                                the pixel's brightness sits in <i>ĉ</i>, and Eq. 16 leaves <i>ĉ</i> unchanged. With the
-                                decoupled history, the swarm's error through OptiX falls to 0.0273, against 0.0499 with
-                                ten mutations.
+                                A pixel's value is (<i>f</i> / <i>p̂</i>)(<i>z</i>) · <i>ĉ</i>, where <i>ĉ</i> =
+                                runningSum / <i>M</i> is the reservoir's normalization. The target <i>p̂</i> is chosen
+                                to be close to the brightness of <i>f</i>, so the first factor's brightness is close to one and most of
+                                the pixel's brightness ends up in <i>ĉ</i>. The weight update above never changes
+                                <i>ĉ</i>, so no mutation can move it. Keeping spatial reuse out of the history does:
+                                on the swarm, the error through OptiX drops to 0.0273 that way, against 0.0499 with ten
+                                mutations.
                             </p>
                         </div>
                     </details>
