@@ -205,11 +205,6 @@
             outline-offset: 2px;
         }
 
-        .xt-figure {
-            max-width: 640px;
-            margin: 0 auto;
-        }
-
         .xt-table td,
         .xt-table th {
             text-align: center !important;
@@ -266,6 +261,122 @@
 
         details.more[open] summary {
             margin-bottom: 0.75rem;
+        }
+        .st-fig {
+            max-width: 860px;
+            margin: 0 auto 0.5rem;
+            padding: 16px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .st-grid {
+            display: grid;
+            grid-template-columns: 1.4rem repeat(3, minmax(0, 1fr));
+            gap: 10px 12px;
+            align-items: center;
+        }
+
+        .st-grid img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 3px;
+        }
+
+        .st-head {
+            font-family: 'Google Sans', sans-serif;
+            font-weight: 700;
+            text-align: center;
+            font-size: 1.05rem;
+        }
+
+        .st-label {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            text-align: center;
+            font-size: 0.8rem;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .st-sq {
+            position: relative;
+            border: 3px solid;
+            border-radius: 4px;
+            line-height: 0;
+        }
+
+        .st-sq.is-cyan {
+            border-color: #06b6d4;
+        }
+
+        .st-sq.is-violet {
+            border-color: #8b5cf6;
+        }
+
+        .st-sq img {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            aspect-ratio: 1;
+            border-radius: 0;
+        }
+
+        .st-axes {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            font-family: Georgia, serif;
+        }
+
+        .st-num {
+            text-align: center;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-top: 4px;
+        }
+
+        .st-num-key {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .st-change {
+            color: #2f7d32;
+            font-weight: 700;
+        }
+
+        @media (max-width: 600px) {
+            .st-fig {
+                padding: 8px;
+            }
+
+            .st-grid {
+                grid-template-columns: 1rem repeat(3, minmax(0, 1fr));
+                gap: 6px;
+            }
+
+            .st-head {
+                font-size: 0.8rem;
+            }
+
+            .st-label {
+                font-size: 0.7rem;
+            }
+
+            .st-num {
+                font-size: 0.72rem;
+            }
+
+            .st-num-key {
+                font-size: 0.65rem;
+            }
+
+            .st-sq {
+                border-width: 2px;
+            }
         }
     </style>
 </head>
@@ -643,29 +754,12 @@
                     <h2 class="title is-3">Over Space and Time</h2>
                     <div class="content has-text-justified">
                         <p>
-                            A single frame hides half of the problem: shared samples also stay shared from one frame to
-                            the next, so the same error can sit in a pixel for many frames. In a video this shows as
-                            blotches that crawl or flicker slowly instead of fizzing away. To see it, I follow one row
-                            of pixels through time, in the style of the space–time plots of Junkins et al. [Junkins
-                            2026].
+                            A single frame hides half of the problem. Shared samples also stay shared from one frame to
+                            the next, so the same error can sit in a pixel for many frames, and in a video the blotches
+                            crawl instead of fizzing away. The figure follows short rows of pixels through time on a
+                            foggy night street (fixed camera, M cap 50), in the style of the space–time plots of
+                            Junkins et al. [Junkins 2026].
                         </p>
-                        <p>
-                            The scene is a foggy night street lit by street lamps, with a fixed camera and M cap 50.
-                            Pick a denoiser below.
-                        </p>
-                        <ol class="read-steps">
-                            <li><strong>Top two rows:</strong> the whole frame, and a zoom on the lamp, for the
-                                reference, plain ReSTIR and ReSTIR with five mutations. The cyan and violet boxes mark
-                                two short pieces of one pixel row.</li>
-                            <li><strong>The squares:</strong> each square takes the 60 pixels in a box (left to right,
-                                <i>x</i>) and stacks that row over 60 consecutive frames (top to bottom, <i>t</i>).
-                                Because nothing moves, the reference is just vertical stripes.</li>
-                            <li><strong>What to look for:</strong> a vertical streak is an error that stays in the same
-                                pixel frame after frame. Plain ReSTIR has many of them without a denoiser; after a
-                                denoiser its errors show as soft patches and bands that span many pixels and frames.
-                                With five mutations the errors become short and scattered, which a temporal denoiser can
-                                average away.</li>
-                        </ol>
                     </div>
 
                     <div class="xt-tabs" role="tablist" aria-label="Denoiser">
@@ -675,17 +769,94 @@
                         <button type="button" role="tab" aria-selected="false" data-xt="3">OIDN</button>
                     </div>
 
-                    <div class="xt-figure">
-                        <a id="xt-link" href="../images/denoising-volumetricrestir/xt_none.jpg" target="_blank"
-                            rel="noopener"><img id="xt-img" src="../images/denoising-volumetricrestir/xt_none.jpg"
-                                class="figure-image" width="1419" height="1821" loading="lazy"
-                                alt="Night street in fog without a denoiser at M cap 50: the reference, plain ReSTIR and five mutations as whole frames and zoomed in, then for two boxes a 60-pixel by 60-frame space-time square each. Plain ReSTIR's squares have many dark vertical streaks; with five mutations they are short dots."></a>
-                    </div>
+                    <figure class="st-fig" aria-label="Space-time comparison on the night street">
+                        <div class="st-grid">
+                            <div></div>
+                            <div class="st-head">Reference</div>
+                            <div class="st-head">ReSTIR</div>
+                            <div class="st-head">+ 5 mutations</div>
+
+                            <div class="st-label">Whole frame</div>
+                            <img src="../images/denoising-volumetricrestir/xt_ref_whole.jpg" width="690" height="388"
+                                alt="Reference: the whole night street in fog, with the cyan and violet strips marked.">
+                            <img data-st="m0_whole" src="../images/denoising-volumetricrestir/xt_none_m0_whole.jpg"
+                                width="690" height="388" alt="Plain ReSTIR, whole frame.">
+                            <img data-st="m5_whole" src="../images/denoising-volumetricrestir/xt_none_m5_whole.jpg"
+                                width="690" height="388" alt="ReSTIR with five mutations, whole frame.">
+
+                            <div class="st-label">Zoomed in</div>
+                            <img src="../images/denoising-volumetricrestir/xt_ref_zoom.jpg" width="690" height="414"
+                                alt="Reference, zoomed in on the street lamp, with the two strips marked.">
+                            <img data-st="m0_zoom" src="../images/denoising-volumetricrestir/xt_none_m0_zoom.jpg"
+                                width="690" height="414" alt="Plain ReSTIR, zoomed in.">
+                            <img data-st="m5_zoom" src="../images/denoising-volumetricrestir/xt_none_m5_zoom.jpg"
+                                width="690" height="414" alt="ReSTIR with five mutations, zoomed in.">
+
+                            <div class="st-label">Cyan strip</div>
+                            <div class="st-sq is-cyan">
+                                <img src="../images/denoising-volumetricrestir/xt_ref_a.png" width="60" height="60"
+                                    alt="Reference over time for the cyan strip: steady vertical stripes.">
+                                <svg class="st-axes" viewBox="0 0 100 100" aria-hidden="true">
+                                    <defs>
+                                        <marker id="st-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5"
+                                            markerHeight="5" orient="auto-start-reverse">
+                                            <path d="M0,0 L10,5 L0,10 z" fill="#111" />
+                                        </marker>
+                                    </defs>
+                                    <line x1="7" y1="7" x2="88" y2="7" stroke="#111" stroke-width="1.6"
+                                        marker-end="url(#st-arrow)" />
+                                    <line x1="7" y1="7" x2="7" y2="88" stroke="#111" stroke-width="1.6"
+                                        marker-end="url(#st-arrow)" />
+                                    <text x="84" y="19" font-size="11" font-style="italic" fill="#111">x</text>
+                                    <text x="12" y="92" font-size="11" font-style="italic" fill="#111">t</text>
+                                </svg>
+                            </div>
+                            <div class="st-sq is-cyan"><img data-st="m0_a"
+                                    src="../images/denoising-volumetricrestir/xt_none_m0_a.png" width="60" height="60"
+                                    alt="Plain ReSTIR over time for the cyan strip."></div>
+                            <div class="st-sq is-cyan"><img data-st="m5_a"
+                                    src="../images/denoising-volumetricrestir/xt_none_m5_a.png" width="60" height="60"
+                                    alt="ReSTIR with five mutations over time for the cyan strip."></div>
+
+                            <div class="st-label">Violet strip</div>
+                            <div class="st-sq is-violet"><img src="../images/denoising-volumetricrestir/xt_ref_b.png"
+                                    width="60" height="60"
+                                    alt="Reference over time for the violet strip: steady vertical stripes."></div>
+                            <div class="st-sq is-violet"><img data-st="m0_b"
+                                    src="../images/denoising-volumetricrestir/xt_none_m0_b.png" width="60" height="60"
+                                    alt="Plain ReSTIR over time for the violet strip."></div>
+                            <div class="st-sq is-violet"><img data-st="m5_b"
+                                    src="../images/denoising-volumetricrestir/xt_none_m5_b.png" width="60" height="60"
+                                    alt="ReSTIR with five mutations over time for the violet strip."></div>
+
+                            <div></div>
+                            <div class="st-num st-num-key">SMAPE<br>temporal covariance</div>
+                            <div class="st-num" data-num="m0">10.8<br>0.0065</div>
+                            <div class="st-num" data-num="m5">10.8<br>0.0026 <span class="st-change">(−60%)</span></div>
+                        </div>
+                    </figure>
                     <p class="caption" id="xt-caption">
                         Without a denoiser the per-frame error is the same with and without mutations (SMAPE 10.8), but
                         plain ReSTIR's errors last: its squares are full of dark vertical streaks. Five mutations break
                         them into short dots, and the temporal covariance drops by 60%.
                     </p>
+
+                    <div class="content has-text-justified">
+                        <h3 class="title is-4">How to read it</h3>
+                        <ul class="read-steps">
+                            <li><strong>Top two rows:</strong> the frame and a zoom on the street lamp. The cyan and
+                                violet boxes are two short pieces of the same pixel row, 60 pixels each.</li>
+                            <li><strong>The squares:</strong> each one lays a box's 60 pixels from left to right
+                                (<i>x</i>) and stacks them for 60 frames in a row, from top to bottom (<i>t</i>).
+                                Nothing in the scene moves, so the reference is a set of straight vertical
+                                stripes.</li>
+                            <li><strong>What to look for:</strong> a vertical streak is an error that stays in one pixel
+                                frame after frame. Without a denoiser, plain ReSTIR is full of them; after a denoiser its
+                                errors become soft patches and bands that span many pixels and frames. With five
+                                mutations the errors are short and scattered, which a temporal denoiser can average
+                                away.</li>
+                        </ul>
+                    </div>
 
                     <div class="content">
                         <div class="table-container">
@@ -741,11 +912,11 @@
                             </table>
                         </div>
                         <p class="caption">
-                            Night street at M cap 50. Both measures cover the 32 rows of pixels around the boxes, across
-                            the whole width of the frame and 128 frames, inside the fog. SMAPE is the error of each frame
-                            against the reference; temporal covariance is how much a pixel's error is still there three
-                            frames later (after Junkins et al.'s measure, with the constant part of the error removed).
-                            Lower is better for both.
+                            All four denoisers side by side. Both measures cover the 32 rows of pixels around the
+                            boxes, across the whole width of the frame and 128 frames, inside the fog. SMAPE is the
+                            error of each frame against the reference; temporal covariance is how much a pixel's error
+                            is still there three frames later (after Junkins et al.'s measure, with the constant part
+                            of the error removed). Lower is better for both.
                         </p>
                     </div>
                 </div>
@@ -966,37 +1137,47 @@
             var dir = "../images/denoising-volumetricrestir/";
             var views = [
                 {
-                    file: "xt_none.jpg",
-                    alt: "Night street in fog without a denoiser at M cap 50: the reference, plain ReSTIR and five mutations as whole frames and zoomed in, then for two boxes a 60-pixel by 60-frame space-time square each. Plain ReSTIR's squares have many dark vertical streaks; with five mutations they are short dots.",
+                    key: "none", name: "No denoiser",
+                    m0: ["10.8", "0.0065"], m5: ["10.8", "0.0026", "−60%"],
                     caption: "Without a denoiser the per-frame error is the same with and without mutations (SMAPE 10.8), but plain ReSTIR's errors last: its squares are full of dark vertical streaks. Five mutations break them into short dots, and the temporal covariance drops by 60%."
                 },
                 {
-                    file: "xt_rr.jpg",
-                    alt: "Night street in fog through DLSS Ray Reconstruction at M cap 50: whole frames, zoom and space-time squares. Plain ReSTIR leaves large soft patches that last many frames; with five mutations the squares are close to the reference's stripes.",
+                    key: "rr", name: "DLSS RR",
+                    m0: ["3.5", "0.0075"], m5: ["2.2", "0.0045", "−40%"],
                     caption: "Through DLSS Ray Reconstruction, plain ReSTIR's lasting errors become large soft patches that drift slowly over many frames. With five mutations the squares come much closer to the reference's stripes: SMAPE 3.5 → 2.2, temporal covariance −40%."
                 },
                 {
-                    file: "xt_optix.jpg",
-                    alt: "Night street in fog through OptiX at M cap 50: whole frames, zoom and space-time squares. Plain ReSTIR shows long horizontal smears and blotches; with five mutations the squares are flatter.",
+                    key: "optix", name: "OptiX",
+                    m0: ["3.1", "0.0026"], m5: ["2.3", "0.0009", "−65%"],
                     caption: "Through OptiX, plain ReSTIR leaves blotches many pixels wide that last a few frames each, seen as horizontal bands. Five mutations flatten them: SMAPE 3.1 → 2.3, temporal covariance −65%."
                 },
                 {
-                    file: "xt_oidn.jpg",
-                    alt: "Night street in fog through OIDN at M cap 50: whole frames, zoom and space-time squares. Plain ReSTIR shows blotches that last several frames; with five mutations the squares are flatter.",
+                    key: "oidn", name: "OIDN",
+                    m0: ["3.1", "0.0027"], m5: ["2.3", "0.0010", "−63%"],
                     caption: "Through OIDN the picture is much like OptiX: plain ReSTIR's blotches last several frames, and five mutations flatten them: SMAPE 3.1 → 2.3, temporal covariance −63%."
                 }
             ];
+            var ext = { whole: ".jpg", zoom: ".jpg", a: ".png", b: ".png" };
+            var what = { whole: "whole frame", zoom: "zoomed in", a: "cyan strip over time", b: "violet strip over time" };
             var tabs = document.querySelectorAll(".xt-tabs button");
-            var img = document.getElementById("xt-img");
-            var link = document.getElementById("xt-link");
+            var imgs = document.querySelectorAll("img[data-st]");
             var caption = document.getElementById("xt-caption");
             var rows = document.querySelectorAll("[data-xt-row]");
+            var nums = document.querySelectorAll("[data-num]");
 
             function show(i) {
                 var v = views[i];
-                img.src = dir + v.file;
-                img.alt = v.alt;
-                link.href = dir + v.file;
+                imgs.forEach(function (img) {
+                    var role = img.getAttribute("data-st");
+                    var part = role.split("_")[1];
+                    img.src = dir + "xt_" + v.key + "_" + role + ext[part];
+                    img.alt = (role.indexOf("m0") === 0 ? "Plain ReSTIR" : "ReSTIR with five mutations") +
+                        " through " + v.name + ", " + what[part] + ".";
+                });
+                nums.forEach(function (el) {
+                    var n = v[el.getAttribute("data-num")];
+                    el.innerHTML = n[0] + "<br>" + n[1] + (n[2] ? ' <span class="st-change">(' + n[2] + ")</span>" : "");
+                });
                 caption.textContent = v.caption;
                 tabs.forEach(function (t) {
                     var on = t.getAttribute("data-xt") === String(i);
@@ -1018,9 +1199,13 @@
                 });
             });
 
-            // Fetch the other three views once the first is on screen, so switching is instant.
+            // Fetch the other denoisers' pictures once the page is up, so switching is instant.
             window.addEventListener("load", function () {
-                views.slice(1).forEach(function (v) { new Image().src = dir + v.file; });
+                views.slice(1).forEach(function (v) {
+                    ["m0_whole", "m5_whole", "m0_zoom", "m5_zoom", "m0_a", "m5_a", "m0_b", "m5_b"].forEach(function (r) {
+                        new Image().src = dir + "xt_" + v.key + "_" + r + ext[r.split("_")[1]];
+                    });
+                });
             });
         })();
     </script>
