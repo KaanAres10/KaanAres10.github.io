@@ -340,26 +340,27 @@
                     <h2 class="title is-3">Overview</h2>
                     <div class="content has-text-justified">
                         <p>
-                            A denoiser can make a noisy render look clean, but it cannot always tell whether the
-                            structure it keeps is real. I ran into this while studying Volumetric ReSTIR, a real-time
-                            method for rendering smoke, clouds and fog. To get good images from very few samples, it
-                            lets pixels share their samples with their neighbours and with the next frame. Pixels
-                            that share a sample also share its error, so the noise forms blotches instead of fine
-                            grain. Denoisers are built to remove fine grain, so they keep the blotches as if they were
-                            detail in the scene.
-                        </p>
-                        <p>
-                            To break these blotches up, I adapted Metropolis–Hastings mutations, previously published
-                            for surfaces, to paths through a volume. After the sharing, every pixel moves its own
-                            sample a few small random steps, so neighbouring pixels stop being copies of each other.
-                            The image stays correct on average, and the leftover noise turns back into grain that a
-                            denoiser can remove.
-                        </p>
-                        <p>
-                            I tested this through five different denoisers on 19 scenes. With a long history of 200
-                            frames, five mutations per pixel cut the error after the denoiser by a median of 59–79%.
-                            I also found where the method stops working, and why.
-                        </p>
+                            Smoke, clouds and fog are among the hardest things to render in real time.
+                                Volumetric ReSTIR [Lin 2021] makes them affordable by reusing samples: a pixel
+                                can take over a good sample from a neighbouring pixel or from the previous
+                                frame. The price is that nearby pixels end up holding the same sample, and with
+                                it the same mistake. Instead of fine, independent grain, the noise clumps into
+                                blotches and streaks, like those in the cloud above, and a denoiser smooths them
+                                into the picture instead of removing them.
+                            </p>
+                            <p>
+                                This project adds one step to the renderer. Once reuse is done, each pixel runs
+                                a short Metropolis–Hastings chain on its own sample, a technique Sawhney et al.
+                                introduced for surfaces and that I extended to paths through a volume. The chain
+                                keeps the image unbiased but gives every pixel its own random history, so the
+                                clumps break apart into grain that denoisers handle well.
+                            </p>
+                            <p>
+                                To make sure the gain was not a quirk of one denoiser, I measured it through
+                                five of them on 19 scenes. With a 200-frame history, the error left after
+                                denoising fell by a median of 59–79%. The page also shows where the method stops
+                                working, and why.
+                            </p>
                     </div>
                     <div class="numbers">
                         <div class="box"><span class="value">59–79%</span><span class="label">median error cut after
@@ -381,15 +382,16 @@
                     <h2 class="title is-3">How the Project Started</h2>
                     <div class="content has-text-justified">
                         <p>
-                            The first question was practical: with a fixed time budget per frame, how much should go
-                            into sampling and how much into denoising? An early lesson was that the guide images
-                            denoisers rely on (depth, normals, material colour) are designed for surfaces, not for
-                            volumes, so at first I compared denoiser configurations that work from the noisy image
-                            alone. The comparison showed that better sampling with a cheaper denoiser can come close to
-                            far more expensive configurations.
-                        </p>
+                                I began with a budgeting question: if a frame has a fixed number of
+                                milliseconds, is it better spent on sampling or on denoising? Comparing the two
+                                showed that a better sampler paired with a cheaper denoiser can get close to
+                                much more expensive setups. Along the way it became clear that the extra inputs
+                                denoisers use, such as depth and surface normals, describe surfaces and say
+                                little about a cloud, so the first comparisons used denoisers that work from the
+                                colour image alone.
+                            </p>
                         <p>
-                            Two problems stood out for denoising volumes, and I worked on both:
+                            That left two problems for denoising volumes, and I worked on both:
                         </p>
                         <ul>
                             <li><strong>Shared errors.</strong> ReSTIR's reuse correlates the noise between pixels,
@@ -854,8 +856,9 @@
                     <h2 class="title is-3">What I Took Away</h2>
                     <div class="content has-text-justified">
                         <ul>
-                            <li>A clean-looking denoised image is not proof of a correct one: the structure a denoiser
-                                keeps can be the sampler's error.</li>
+                            <li>How a sampler's error is spread matters as much as how large it is. With a 200-frame history, mutations improved the raw
+                                image by only 25% but cut the error left after denoising by 59–79%, because shared error is the
+                                kind denoisers cannot remove.</li>
                             <li>Judging a sampling method by one denoiser is not enough. On the sunset cloud, the same
                                 mutations removed about half of the error through OptiX and 11% through REBLUR.</li>
                             <li>Finding where a method stops is part of the result. The leftover blotches pointed to the
