@@ -244,6 +244,29 @@
                 word-spacing: 100vw;
             }
         }
+        .affiliation {
+            font-size: 1rem;
+            color: #555;
+            margin-top: 0.75rem;
+        }
+
+        details.more {
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            margin: 0.5rem 0 1.5rem;
+        }
+
+        details.more summary {
+            cursor: pointer;
+            font-family: 'Google Sans', sans-serif;
+            font-weight: 700;
+            color: #363636;
+        }
+
+        details.more[open] summary {
+            margin-bottom: 0.75rem;
+        }
     </style>
 </head>
 
@@ -256,13 +279,17 @@
                 <div class="columns is-centered">
                     <div class="column has-text-centered">
                         <h1 class="title is-1 publication-title">Denoising Volumetric ReSTIR</h1>
-                        <h2 class="subtitle is-4 publication-subtitle">with Metropolis–Hastings Mutations, Seen Through
-                            Five Denoisers</h2>
+                        <h2 class="subtitle is-4 publication-subtitle">Metropolis–Hastings Mutations for Volumes, Seen
+                            Through Five Denoisers</h2>
                         <div class="is-size-5 publication-authors">
                             <span class="author-block">
                                 <a href="https://github.com/KaanAres10">Kaan Altıntaş</a>
                             </span>
                         </div>
+                        <p class="affiliation">
+                            Research project, started at the Chair of Visualization, KTH Royal Institute of Technology
+                            (advisor: Prof. Tino Weinkauf), and continued after the exchange
+                        </p>
                         <div class="column has-text-centered">
                             <div class="publication-links">
                                 <span class="link-block">
@@ -293,14 +320,14 @@
                         alt="Three columns through DLSS Ray Reconstruction, plain Volumetric ReSTIR, five Metropolis–Hastings mutations and the path-traced reference: the whole cloud lit by 192 coloured lights on top with a box, the box enlarged below. Plain ReSTIR's cloud is crossed by coloured streaks that the mutated one and the reference lack.">
                 </picture>
                 <h2 class="subtitle has-text-centered">
-                    A cloud lit by 192 coloured lights, after DLSS Ray Reconstruction. Plain Volumetric ReSTIR leaves
-                    coloured streaks and blotches that the denoiser cannot remove; with five mutations per pixel most of
-                    them are gone. The numbers are the error against a path-traced reference (lower is better).
+                    A cloud lit by 192 coloured lights, after NVIDIA's DLSS Ray Reconstruction denoiser. Plain
+                    Volumetric ReSTIR leaves coloured streaks and blotches that the denoiser keeps; with five
+                    mutations per pixel most of them are gone.
                 </h2>
                 <p class="caption">
-                    Whole cloud on top, the boxed region enlarged below, with a 200-frame history. Ray Reconstruction
-                    renders this frame about a fifth darker than the reference, with or without mutations, and that
-                    accounts for part of the error.
+                    Whole cloud on top, the boxed region enlarged below. The numbers are the error against a
+                    path-traced reference (lower is better). Ray Reconstruction renders this frame about a fifth darker
+                    than the reference with or without mutations, which accounts for part of the error.
                 </p>
             </div>
         </div>
@@ -310,35 +337,37 @@
         <div class="container is-max-desktop">
             <div class="columns is-centered has-text-centered">
                 <div class="column is-four-fifths">
-                    <h2 class="title is-3">In Short</h2>
+                    <h2 class="title is-3">Overview</h2>
                     <div class="content has-text-justified">
                         <p>
-                            Real-time renderers draw smoke, clouds and fog with very few samples per pixel and then
-                            clean the image with a denoiser. Volumetric ReSTIR gets its quality by letting pixels
-                            share good samples with their neighbours and with the next frame. The catch is that pixels
-                            sharing a sample also share its error, so the noise comes out as blotches and streaks
-                            instead of fine grain, and denoisers are bad at removing blotches.
+                            A denoiser can make a noisy render look clean, but it cannot always tell whether the
+                            structure it keeps is real. I ran into this while studying Volumetric ReSTIR, a real-time
+                            method for rendering smoke, clouds and fog. To get good images from very few samples, it
+                            lets pixels share their samples with their neighbours and with the next frame. Pixels
+                            that share a sample also share its error, so the noise forms blotches instead of fine
+                            grain. Denoisers are built to remove fine grain, so they keep the blotches as if they were
+                            detail in the scene.
                         </p>
                         <p>
-                            This project adds a small extra step: after the sharing, every pixel nudges its own sample
-                            a few times with Metropolis–Hastings mutations, so neighbouring pixels stop being copies
-                            of each other. The step keeps the image correct on average (no bias), and it makes the
-                            leftover noise look like grain again, which denoisers can remove.
+                            To break these blotches up, I adapted Metropolis–Hastings mutations, previously published
+                            for surfaces, to paths through a volume. After the sharing, every pixel moves its own
+                            sample a few small random steps, so neighbouring pixels stop being copies of each other.
+                            The image stays correct on average, and the leftover noise turns back into grain that a
+                            denoiser can remove.
                         </p>
                         <p>
-                            I measured this through five denoisers (OptiX, OIDN, NRD RELAX, NRD REBLUR and DLSS Ray
-                            Reconstruction) on 19 scenes. With a long history of 200 frames, five mutations cut the
-                            error after the denoiser by a median of 59–79%. With the renderer's default four-frame
-                            history there is little sharing to undo, and the cut is 1.5–17%.
+                            I tested this through five different denoisers on 19 scenes. With a long history of 200
+                            frames, five mutations per pixel cut the error after the denoiser by a median of 59–79%.
+                            I also found where the method stops working, and why.
                         </p>
                     </div>
                     <div class="numbers">
                         <div class="box"><span class="value">59–79%</span><span class="label">median error cut after
                                 the denoiser, 200-frame history</span></div>
-                        <div class="box"><span class="value">1.5–17%</span><span class="label">median error cut at the
-                                default 4-frame history</span></div>
-                        <div class="box"><span class="value">p = 0.55</span><span class="label">bias test over ten
-                                scenes: no bias detected</span></div>
+                        <div class="box"><span class="value">5 denoisers</span><span class="label">OptiX, OIDN, NRD
+                                RELAX and REBLUR, DLSS Ray Reconstruction</span></div>
+                        <div class="box"><span class="value">2.5–4.1×</span><span class="label">faster mutation pass
+                                after two optimisations</span></div>
                     </div>
                 </div>
             </div>
@@ -349,43 +378,59 @@
         <div class="container is-max-desktop">
             <div class="columns is-centered">
                 <div class="column is-full-width">
-                    <h2 class="title is-3">The Problem: Shared Samples, Shared Errors</h2>
+                    <h2 class="title is-3">How the Project Started</h2>
                     <div class="content has-text-justified">
                         <p>
-                            Volumetric ReSTIR [Lin 2021] keeps one sample per pixel in a small container called a
-                            reservoir: how far into the medium the camera ray scatters, and which point on which light
-                            it connects to. Two reuse steps then improve it. <strong>Spatial reuse</strong> lets a pixel
-                            borrow a better sample from a neighbour, and <strong>temporal reuse</strong> carries the
-                            sample into the next frame.
+                            The first question was practical: with a fixed time budget per frame, how much should go
+                            into sampling and how much into denoising? An early lesson was that the guide images
+                            denoisers rely on (depth, normals, material colour) are designed for surfaces, not for
+                            volumes, so at first I compared denoiser configurations that work from the noisy image
+                            alone. The comparison showed that better sampling with a cheaper denoiser can come close to
+                            far more expensive configurations.
                         </p>
                         <p>
-                            After reuse, many nearby pixels hold the very same sample. Their errors therefore move
-                            together and show up as blotches. A denoiser works by averaging neighbouring pixels, which
-                            cancels noise that differs from pixel to pixel but keeps an error that a whole patch of
-                            pixels has in common.
+                            Two problems stood out for denoising volumes, and I worked on both:
+                        </p>
+                        <ul>
+                            <li><strong>Shared errors.</strong> ReSTIR's reuse correlates the noise between pixels,
+                                which denoisers then keep. This is the main subject of this page.</li>
+                            <li><strong>Missing guides.</strong> For NVIDIA's NRD denoisers I built guide images for
+                                volumes from the medium's optical thickness and density, following Zhang et al.'s work
+                                on feature selection for volumetric denoising [Zhang 2022].</li>
+                        </ul>
+                    </div>
+
+                    <h2 class="title is-3">Why Sharing Samples Makes Blotches</h2>
+                    <div class="content has-text-justified">
+                        <p>
+                            Volumetric ReSTIR [Lin 2021] keeps one sample per pixel: how far into the medium the camera
+                            ray scatters, and which point on which light it connects to. Two reuse steps then improve
+                            it. <strong>Spatial reuse</strong> lets a pixel borrow a better sample from a neighbour,
+                            and <strong>temporal reuse</strong> carries the sample into the next frame.
                         </p>
                         <p>
-                            Spatial reuse creates this correlation, and a long history makes it worse. In the smoke of
-                            a plume, the correlation between pixels 8 apart rises from 0.016 at the default history
-                            limit (M cap 4) to 0.120 at M cap 200. NRD suffers most: on Bistro, its output's
-                            covariance at 8 pixels is 16 times (RELAX) and 60 times (REBLUR) that without reuse,
-                            against 1.1 times through OptiX.
+                            After reuse, many nearby pixels hold the very same sample, so their errors move together.
+                            A denoiser works by averaging neighbouring pixels: that cancels noise that differs from
+                            pixel to pixel, but keeps an error that a whole patch of pixels has in common.
+                        </p>
+                        <p>
+                            The longer the history, the worse it gets. In the smoke of a plume, the correlation between
+                            pixels 8 apart rises from 0.016 with the renderer's default history (M cap 4) to 0.120
+                            with M cap 200. NRD suffers most: on the Bistro scene, its output's covariance at 8 pixels
+                            is 16 times (RELAX) and 60 times (REBLUR) what it is without reuse, against 1.1 times
+                            through OptiX.
                         </p>
                     </div>
 
-                    <h3 class="title is-4">A few terms</h3>
                     <div class="content">
                         <dl class="glossary">
                             <dt>M cap (history length)</dt>
                             <dd>How much a pixel's past may count. With M cap 50, a pixel's history from earlier frames
                                 counts as at most 50 samples. The longer the history, the more pixels end up sharing
                                 samples.</dd>
-                            <dt>Mutation</dt>
-                            <dd>One Metropolis–Hastings step: propose a slightly different sample, then keep it or keep
-                                the old one with a probability that leaves the image unbiased.</dd>
-                            <dt>Relative MSE, SMAPE</dt>
-                            <dd>Two ways of measuring a frame's error against the path-traced reference. Lower is
-                                better.</dd>
+                            <dt>Error measures</dt>
+                            <dd>Relative MSE and SMAPE both measure how far a frame is from a path-traced reference
+                                image. Lower is better.</dd>
                             <dt>Temporal covariance</dt>
                             <dd>How much a pixel's error is still there a few frames later. Zero means the error is
                                 fresh every frame; a high value means the same error sticks around.</dd>
@@ -393,24 +438,29 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </section>
 
+    <section class="section">
+        <div class="container is-max-desktop">
             <div class="columns is-centered">
                 <div class="column is-full-width">
-                    <h2 class="title is-3">Method: Metropolis–Hastings Mutations for Volumes</h2>
+                    <h2 class="title is-3">The Method: Mutations for Volumes</h2>
                     <div class="content has-text-justified">
                         <p>
-                            After reuse, every pixel runs a short Metropolis–Hastings chain on its own sample, following
-                            Sawhney et al. [Sawhney 2024]. Each step proposes a nearby sample <i>z</i> and accepts it
-                            with probability min(1, <i>p̂</i>(<i>z</i>) / <i>p̂</i>(<i>x</i>)), where <i>p̂</i> is the
-                            pixel's target function. The samples stay distributed exactly as before, but each pixel's
-                            copy now wanders off on its own random numbers. The sample's weight is updated with it
-                            (Eq. 16 of Sawhney et al.), which keeps the estimate unbiased:
+                            Sawhney et al. [Sawhney 2024] showed that ReSTIR's correlation on surfaces can be broken up
+                            with Metropolis–Hastings mutations. Each pixel runs a short chain on its own sample: it
+                            proposes a slightly different sample and accepts it with a probability that depends on how
+                            much the new sample contributes. Accepted or not, the samples stay distributed exactly as
+                            before, so the image is not biased, but each pixel's copy now wanders off on its own random
+                            numbers.
                         </p>
-                        <p class="equation">W(z) = p̂(x₀) / p̂(z) · W(x₀)</p>
                         <p>
-                            In the reservoir this is <code>runningSum ← runningSum · p̂(x₀) / p_y</code> and
-                            <code>p_y ← p̂(z)</code>, with the candidate count <code>M</code> unchanged. Volumes need
-                            their own kinds of moves:
+                            A path through a volume has different parts than a path off a surface, so it needs its own
+                            moves. The figure shows what each one changes: how deep the camera ray scatters, which
+                            point on the light it connects to and, for two bounces, the bounce itself. The pass runs
+                            right after spatial reuse, so the mutated sample is both what the pixel shows and what the
+                            next frame inherits. A statistical test on ten scenes found no bias.
                         </p>
                     </div>
                     <img src="../images/denoising-volumetricrestir/moves.png" class="figure-image is-narrow"
@@ -422,58 +472,72 @@
                         <i>x</i>₂, whose light connection the light moves act on; an emitting <i>x</i>₂ is moved by a
                         small step in volume.
                     </p>
-                    <div class="content has-text-justified">
-                        <div class="table-container">
-                            <table class="table is-fullwidth moves">
-                                <thead>
-                                    <tr>
-                                        <th>Move</th>
-                                        <th>Kind</th>
-                                        <th>What it changes</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>Depth</td>
-                                        <td>local step</td>
-                                        <td>Pauly et al.'s propagation perturbation of the scatter distance along the
-                                            camera ray [Pauly 2000]</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Free flight</td>
-                                        <td>independence</td>
-                                        <td>a new distance from the renderer's free-flight sampler; it crosses empty
-                                            gaps that a small step cannot</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Light</td>
-                                        <td>local step</td>
-                                        <td>a step of the point on an emissive triangle, or a rotation of an environment
-                                            direction by 0.1–5°</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Re-selection</td>
-                                        <td>independence</td>
-                                        <td>a fresh light sample from the renderer's own light samplers</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Direction, distance, rebounce</td>
-                                        <td>local / independence</td>
-                                        <td>at two bounces, the bounce to the second vertex: turned, stretched, or
-                                            redrawn from the phase function and free flight</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+
+                    <details class="more">
+                        <summary>Technical details: the moves, the acceptance rule and the bias test</summary>
+                        <div class="content has-text-justified">
+                            <p>
+                                A step proposes a nearby sample <i>z</i> and accepts it with probability min(1,
+                                <i>p̂</i>(<i>z</i>) / <i>p̂</i>(<i>x</i>)), where <i>p̂</i> is the pixel's target
+                                function. The sample's weight moves with it by Eq. 16 of Sawhney et al., which keeps the
+                                estimate unbiased:
+                            </p>
+                            <p class="equation">W(z) = p̂(x₀) / p̂(z) · W(x₀)</p>
+                            <p>
+                                In the reservoir this is <code>runningSum ← runningSum · p̂(x₀) / p_y</code> and
+                                <code>p_y ← p̂(z)</code>, with the candidate count <code>M</code> unchanged.
+                            </p>
+                            <div class="table-container">
+                                <table class="table is-fullwidth moves">
+                                    <thead>
+                                        <tr>
+                                            <th>Move</th>
+                                            <th>Kind</th>
+                                            <th>What it changes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Depth</td>
+                                            <td>local step</td>
+                                            <td>Pauly et al.'s propagation perturbation of the scatter distance along
+                                                the camera ray [Pauly 2000]</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Free flight</td>
+                                            <td>independence</td>
+                                            <td>a new distance from the renderer's free-flight sampler; it crosses empty
+                                                gaps that a small step cannot</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Light</td>
+                                            <td>local step</td>
+                                            <td>a step of the point on an emissive triangle, or a rotation of an
+                                                environment direction by 0.1–5°</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Re-selection</td>
+                                            <td>independence</td>
+                                            <td>a fresh light sample from the renderer's own light samplers</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Direction, distance, rebounce</td>
+                                            <td>local / independence</td>
+                                            <td>at two bounces, the bounce to the second vertex: turned, stretched, or
+                                                redrawn from the phase function and free flight</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p>
+                                Local steps accept with the ratio above. Independence moves draw from a sampler with
+                                density <i>q</i> and correct for it, accepting with min(1, <i>p̂</i>(<i>z</i>)
+                                <i>q</i>(<i>x</i>) / (<i>p̂</i>(<i>x</i>) <i>q</i>(<i>z</i>))). The bias test ran 64
+                                seed-paired chains on each of ten scenes and detected no bias (χ² = 8.77 on 10 degrees
+                                of freedom, <i>p</i> = 0.55).
+                            </p>
                         </div>
-                        <p>
-                            A local step accepts with the ratio above. An independence move draws from a sampler with
-                            density <i>q</i> and corrects for it, accepting with min(1, <i>p̂</i>(<i>z</i>)
-                            <i>q</i>(<i>x</i>) / (<i>p̂</i>(<i>x</i>) <i>q</i>(<i>z</i>))). The pass runs right after
-                            spatial reuse, so the mutated sample is both what the pixel shows and what the next frame
-                            inherits. A test on ten scenes with 64 seed-paired chains each finds no bias (χ² = 8.77 on
-                            10 degrees of freedom, <i>p</i> = 0.55).
-                        </p>
-                    </div>
+                    </details>
                 </div>
             </div>
         </div>
@@ -486,39 +550,32 @@
                     <h2 class="title is-3">Results Through Five Denoisers</h2>
                     <div class="content has-text-justified">
                         <p>
-                            I rendered 19 scenes (smoke, clouds, explosions, a foggy night street and swarms of many
-                            lights, at one and two bounces), each with and without five mutations, at the default
-                            history limit (M cap 4) and at M cap 200. Every run went through NVIDIA OptiX, Intel OIDN,
-                            NRD RELAX and REBLUR, and DLSS Ray Reconstruction, and was scored by its relative MSE inside
-                            the medium against a path-traced reference.
+                            A change that looks good through one denoiser can disappear through another, so I tested
+                            every result through five: NVIDIA OptiX, Intel OIDN, NVIDIA NRD's RELAX and REBLUR, and
+                            DLSS Ray Reconstruction. The 19 scenes cover smoke, clouds, explosions, a foggy night street
+                            and swarms of many lights, at one and two bounces. Each was rendered with and without five
+                            mutations, at the default history (M cap 4) and a long one (M cap 200), and compared with
+                            a path-traced reference.
                         </p>
                     </div>
 
                     <img src="../images/denoising-volumetricrestir/teaser.png" class="figure-image" loading="lazy"
                         alt="Light through slats: the reference frame with a box, and for OptiX, OIDN, NRD RELAX, NRD REBLUR and DLSS Ray Reconstruction the error in that box, with strong red and blue patches without mutations and pale maps with five mutations.">
                     <p class="caption">
-                        Light through slats, 200-frame history. Top: the path-traced reference, with the box where plain
-                        ReSTIR through OptiX is worst, enlarged. Below: each denoiser's error in that box, without
-                        mutations (upper row) and with five (lower row). Red is too bright, blue too dark, grey is
-                        outside the medium; the numbers are relative MSE over the whole medium.
-                    </p>
-
-                    <img src="../images/denoising-volumetricrestir/cathedral.png" class="figure-image is-narrow"
-                        loading="lazy"
-                        alt="Cathedral god rays: the reference frame with a box; for OptiX, OIDN, RELAX, REBLUR and DLSS RR the box without and with five mutations beside the reference, and their error maps, which lose most of their red and blue patches with mutations except through REBLUR.">
-                    <p class="caption">
-                        God rays in a cathedral at M cap 200. Top: the reference with the box where plain ReSTIR through
-                        OptiX is worst. Below, per denoiser: the box without and with five mutations next to the
-                        reference (relative MSE in the medium above each), and the error of each.
+                        Light through slats, 200-frame history. Top: the reference, with the box where plain ReSTIR
+                        through OptiX is worst, enlarged. Below: each denoiser's error in that box, without mutations
+                        (upper row) and with five (lower row). Red is too bright, blue too dark, grey is outside the
+                        medium; the numbers are relative MSE over the whole medium. The strong patches without mutations
+                        are the shared errors; with mutations they mostly fade.
                     </p>
 
                     <div class="content has-text-justified">
                         <ul>
                             <li>
-                                <strong>Long history:</strong> at M cap 200 the median cut is 76% through OptiX, 79%
-                                through OIDN, 77% through RELAX, 59% through REBLUR and 76% through DLSS Ray
-                                Reconstruction, while the raw, undenoised frame improves by only 25%. Mutations mostly
-                                remove the structure a denoiser would otherwise keep.
+                                <strong>Long history:</strong> at M cap 200, five mutations cut the median error by
+                                76% through OptiX, 79% through OIDN, 77% through RELAX, 59% through REBLUR and 76%
+                                through Ray Reconstruction. The raw image before denoising improves by only 25%: the
+                                gain is in the structure a denoiser would otherwise keep.
                             </li>
                             <li>
                                 <strong>Default history:</strong> at M cap 4 the median cut is 15% through OptiX and
@@ -526,21 +583,30 @@
                                 history shares little, so there is little to undo.
                             </li>
                             <li>
-                                <strong>Which history to use:</strong> plain ReSTIR at M cap 4 is as good as or better
-                                than M cap 200 with mutations on most scenes. The long history with mutations wins on
-                                5–7 of the 19, mostly scenes lit by many lights.
+                                <strong>Which to choose:</strong> on most scenes, plain ReSTIR with the default
+                                history is as good as or better than the long history with mutations. The long history
+                                with mutations wins on 5–7 of the 19, mostly scenes lit by many lights.
                             </li>
                             <li>
                                 <strong>Equal time:</strong> through OptiX at M cap 200, five mutations cut the error by
-                                50–82%; spending the same time on more initial candidates cuts it by at most 21%.
+                                50–82%; spending the same time on more initial samples cuts it by at most 21%.
                             </li>
                             <li>
-                                <strong>Cost:</strong> two optimisations made the pass 2.5–4.1× faster; after them,
-                                five mutations add 10–52% to the frame time. Three mutations stay within 2–12% of five's
-                                error.
+                                <strong>Cost:</strong> two optimisations made the mutation pass 2.5–4.1× faster; after
+                                them, five mutations add 10–52% to the frame time. Three mutations come within 2–12% of
+                                five's error.
                             </li>
                         </ul>
                     </div>
+
+                    <img src="../images/denoising-volumetricrestir/cathedral.png" class="figure-image is-narrow"
+                        loading="lazy"
+                        alt="Cathedral god rays: the reference frame with a box; for OptiX, OIDN, RELAX, REBLUR and DLSS RR the box without and with five mutations beside the reference, and their error maps, which lose most of their red and blue patches with mutations except through REBLUR.">
+                    <p class="caption">
+                        God rays in a cathedral at M cap 200. Top: the reference, with the box where plain ReSTIR
+                        through OptiX is worst. Below, per denoiser: the box without and with five mutations next to
+                        the reference (relative MSE in the medium above each), and the error of each.
+                    </p>
 
                     <img src="../images/denoising-volumetricrestir/history.png" class="figure-image" loading="lazy"
                         alt="Dot plots per denoiser of each setup's relative MSE with five mutations over without, at the shipped cap and at M cap 200, and of M cap 200 with mutations over plain ReSTIR at the shipped cap.">
@@ -551,7 +617,7 @@
                         mutations is better.
                     </p>
 
-                    <h3 class="title is-4">How many mutations</h3>
+                    <h3 class="title is-4">How many mutations are enough</h3>
                     <div class="content has-text-justified">
                         <p>
                             More mutations help most where a single step rarely changes what a pixel shows. On five
@@ -583,7 +649,8 @@
                             A single frame hides half of the problem: shared samples also stay shared from one frame to
                             the next, so the same error can sit in a pixel for many frames. In a video this shows as
                             blotches that crawl or flicker slowly instead of fizzing away. To see it, I follow one row
-                            of pixels through time, in the style of the space–time plots of Junkins et al. [Junkins 2026].
+                            of pixels through time, in the style of the space–time plots of Junkins et al. [Junkins
+                            2026].
                         </p>
                         <p>
                             The scene is a foggy night street lit by street lamps, with a fixed camera and M cap 50.
@@ -677,11 +744,11 @@
                             </table>
                         </div>
                         <p class="caption">
-                            Both measures cover the 32 rows of pixels around the boxes, across the whole width of the
-                            frame and 128 frames, inside the fog. SMAPE is the error of each frame against the
-                            reference; temporal covariance is how much a pixel's error is still there three frames
-                            later (after Junkins et al.'s measure, with the constant part of the error removed). Lower
-                            is better for both.
+                            Night street at M cap 50. Both measures cover the 32 rows of pixels around the boxes, across
+                            the whole width of the frame and 128 frames, inside the fog. SMAPE is the error of each frame
+                            against the reference; temporal covariance is how much a pixel's error is still there three
+                            frames later (after Junkins et al.'s measure, with the constant part of the error removed).
+                            Lower is better for both.
                         </p>
                     </div>
                 </div>
@@ -696,11 +763,11 @@
                     <h2 class="title is-3">Two More Scenes</h2>
                     <div class="content has-text-justified">
                         <p>
-                            Two of the nineteen scenes from the paper's appendix, laid out like the cathedral figure: the
-                            reference with the box where plain ReSTIR through OptiX is worst; per denoiser, the box
-                            without and with five mutations next to the reference, with the relative MSE in the medium
-                            above each (mean of two runs); then each one's error (red too bright, blue too dark, grey
-                            outside the medium). Click a figure to open it at full size.
+                            Two of the nineteen scenes, laid out like the cathedral figure: the reference with the box
+                            where plain ReSTIR through OptiX is worst; per denoiser, the box without and with five
+                            mutations next to the reference, with the relative MSE in the medium above each (mean of two
+                            runs); then each one's error (red too bright, blue too dark, grey outside the medium). Click
+                            a figure to open it at full size.
                         </p>
                     </div>
 
@@ -734,16 +801,16 @@
         <div class="container is-max-desktop">
             <div class="columns is-centered">
                 <div class="column is-full-width">
-                    <h2 class="title is-3">Limits</h2>
+                    <h2 class="title is-3">Where the Method Stops</h2>
                     <div class="content has-text-justified">
                         <p>
-                            Mutations change which sample a pixel holds, but not how bright the pixel is. A pixel's
-                            estimate is (<i>f</i> / <i>p̂</i>)(<i>z</i>) · <i>ĉ</i> with <i>ĉ</i> = runningSum /
-                            <i>M</i>. Because <i>p̂</i> is close to the brightness of <i>f</i>, most of the pixel's
-                            brightness sits in <i>ĉ</i>, and Eq. 16 leaves <i>ĉ</i> unchanged. When spatial reuse's
-                            output becomes the next frame's history, <i>ĉ</i> turns into a shared, blotchy field of its
-                            own: on the swarm of 192 coloured lights, 97–98% of the blotchiness in brightness error
-                            lies in <i>ĉ</i>.
+                            Some blotches survive even ten mutations, and tracing them showed me the method's limit.
+                            Mutations change <em>which</em> sample a pixel holds, but not the part of the reservoir
+                            that sets the pixel's brightness, its normalization. When spatial reuse's output becomes
+                            the next frame's history, that normalization becomes a shared, blotchy field of its own: on
+                            the swarm of 192 coloured lights, 97–98% of the blotchiness in brightness error lies there.
+                            Keeping spatial reuse's output out of the history [Zhou 2025] removes more of it than
+                            mutations can.
                         </p>
                     </div>
                     <img src="../images/denoising-volumetricrestir/chat.png" class="figure-image is-narrow"
@@ -754,22 +821,45 @@
                         (middle), and the part of that error in the reservoir's normalization <i>ĉ</i> (bottom). The
                         blotches that ten mutations leave sit where <i>ĉ</i>'s are; a decoupled history removes them.
                     </p>
+                    <details class="more">
+                        <summary>Technical details: why the brightness stays</summary>
+                        <div class="content has-text-justified">
+                            <p>
+                                A pixel's estimate is (<i>f</i> / <i>p̂</i>)(<i>z</i>) · <i>ĉ</i> with <i>ĉ</i> =
+                                runningSum / <i>M</i>. Because <i>p̂</i> is close to the brightness of <i>f</i>, most of
+                                the pixel's brightness sits in <i>ĉ</i>, and Eq. 16 leaves <i>ĉ</i> unchanged. With the
+                                decoupled history, the swarm's error through OptiX falls to 0.0273, against 0.0499 with
+                                ten mutations.
+                            </p>
+                        </div>
+                    </details>
                     <div class="content has-text-justified">
                         <ul>
                             <li>
-                                <strong>A decoupled history removes more:</strong> keeping spatial reuse's output out of
-                                the history [Zhou 2025] brings the swarm's error through OptiX to 0.0273, against
-                                0.0499 with ten mutations.
-                            </li>
-                            <li>
                                 <strong>Ray Reconstruction changes brightness:</strong> its output sits at 0.72–1.07 of
-                                the reference's brightness across scenes (OptiX 0.91–1.08), so part of its relative MSE
+                                the reference's brightness across scenes (OptiX 0.91–1.08), so part of its error
                                 measures brightness rather than noise.
                             </li>
                             <li>
                                 <strong>Surfaces are not mutated:</strong> only paths whose first vertex lies in the
                                 medium are moved.
                             </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="columns is-centered">
+                <div class="column is-full-width">
+                    <h2 class="title is-3">What I Took Away</h2>
+                    <div class="content has-text-justified">
+                        <ul>
+                            <li>A clean-looking denoised image is not proof of a correct one: the structure a denoiser
+                                keeps can be the sampler's error.</li>
+                            <li>Judging a sampling method by one denoiser is not enough. On the sunset cloud, the same
+                                mutations removed about half of the error through OptiX and 11% through REBLUR.</li>
+                            <li>Finding where a method stops is part of the result. The leftover blotches pointed to the
+                                reservoir's normalization, and to a different fix.</li>
                         </ul>
                     </div>
                 </div>
@@ -818,9 +908,19 @@
                     Pharr, M., 2024. Decorrelating ReSTIR Samplers via MCMC Mutations. <i>ACM Transactions on Graphics
                         (TOG)</i>, 43(1).</p>
 
+                <p>[Zhang 2022] Zhang, X., Ott, M., Manzi, M., Gross, M. and Papas, M., 2022. Automatic Feature
+                    Selection for Denoising Volumetric Renderings. <i>Computer Graphics Forum (EGSR)</i>, 41(4).</p>
+
                 <p>[Junkins 2026] Junkins, O., Kettunen, M., Lin, D., Ramamoorthi, R. and Wyman, C., 2026.
                     Compatibility-Guided Neighbor Selection for ReSTIR. <i>Proceedings of the ACM on Computer Graphics
                         and Interactive Techniques</i>, 9(4).</p>
+
+                <p>[Zhou 2025] Zhou, W., 2025. Correlation-Aware Rendering: Improving Sampling and Denoising for
+                    Realistic Image Synthesis. <i>PhD thesis, University of Waterloo</i>.</p>
+
+                <p>[Pauly 2000] Pauly, M., Kollig, T. and Keller, A., 2000. Metropolis Light Transport for
+                    Participating Media. <i>Rendering Techniques 2000 (Eurographics Workshop on Rendering)</i>, pp.
+                    11–22.</p>
 
                 <p>[Talbot 2005] Talbot, J., Cline, D. and Egbert, P., 2005. Importance Resampling for Global
                     Illumination. <i>Eurographics Symposium on Rendering</i>, pp. 139–146.</p>
@@ -828,16 +928,9 @@
                 <p>[Hastings 1970] Hastings, W.K., 1970. Monte Carlo Sampling Methods Using Markov Chains and Their
                     Applications. <i>Biometrika</i>, 57(1), pp. 97–109.</p>
 
-                <p>[Pauly 2000] Pauly, M., Kollig, T. and Keller, A., 2000. Metropolis Light Transport for
-                    Participating Media. <i>Rendering Techniques 2000 (Eurographics Workshop on Rendering)</i>, pp.
-                    11–22.</p>
-
                 <p>[Kelemen 2002] Kelemen, C., Szirmay-Kalos, L., Antal, G. and Csonka, F., 2002. A Simple and Robust
                     Mutation Strategy for the Metropolis Light Transport Algorithm. <i>Computer Graphics Forum</i>,
                     21(3), pp. 531–540.</p>
-
-                <p>[Zhou 2025] Zhou, W., 2025. Correlation-Aware Rendering: Improving Sampling and Denoising for
-                    Realistic Image Synthesis. <i>PhD thesis, University of Waterloo</i>.</p>
 
                 <p>[Kutz 2017] Kutz, P., Habel, R., Li, Y.K. and Novák, J., 2017. Spectral and decomposition tracking
                     for rendering heterogeneous volumes. <i>ACM Transactions on Graphics (TOG)</i>, 36(4).</p>
