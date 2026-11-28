@@ -96,7 +96,7 @@
     function buildSetup(root, s, opts) {
         var top = el("div", "cmp-top");
         top.appendChild(framed(s.whole, "Reference, whole frame, with the compared region boxed.", s.width, s.height, s.box));
-        top.appendChild(el("p", "cmp-note", "Path-traced reference. The orange box is the region compared below."));
+        top.appendChild(el("p", "cmp-note", "Path-traced reference; the orange box marks the region shown below."));
         root.appendChild(top);
 
         var order = ["optix", "oidn", "relax", "reblur", "rr"];
@@ -289,7 +289,7 @@
         root.appendChild(control);
 
         var matched = el("label", "count-check");
-        matched.innerHTML = '<input type="checkbox" id="count-matched"> Divide out Ray Reconstruction\'s overall brightness';
+        matched.innerHTML = '<input type="checkbox" id="count-matched"> Normalise Ray Reconstruction\'s mean brightness';
         root.appendChild(matched);
         var box = matched.querySelector("input");
 
